@@ -1,0 +1,8 @@
+{
+  "name": "Nexus - Premium Landing Page",
+  "description": "Panji Soatov Matematika Ustozi - a professional portfolio and course landing page for a mathematics teacher.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

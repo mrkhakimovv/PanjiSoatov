@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panji Soatov — Matematika Ustozi</title>
+<style>
+:root {
+    --bg: #020810;
+    --accent: #00d4ff;
+    --accent2: #7b2fff;
+    --accent3: #ff6b35;
+    --gold: #ffd166;
+    --text: #f0f4ff;
+    --muted: #7a8fa6;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(0,212,255,0.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+
+/* BACKGROUND */
+.bg-orbs { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.18; animation: float 8s ease-in-out infinite; }
+.orb1 { width: 600px; height: 600px; background: var(--accent2); top: -200px; left: -200px; }
+.orb2 { width: 500px; height: 500px; background: var(--accent); top: 40%; right: -200px; animation-delay: -3s; }
+.orb3 { width: 400px; height: 400px; background: var(--accent3); bottom: -100px; left: 30%; animation-delay: -6s; }
+@keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-40px) scale(1.05); } }
+
+.grid-overlay {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0.03;
+    background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+    background-size: 60px 60px;
+}
+
+.math-symbols { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.math-sym { position: absolute; font-weight: 700; color: rgba(0,212,255,0.06); animation: floatSym linear infinite; user-select: none; opacity: 0; }
+@keyframes floatSym {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+/* TYPOGRAPHY */
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -1.5px; line-height: 1.1; }
+.gradient-text {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* NAV */
+nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(2, 8, 16, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: padding 0.3s ease;
+}
+.logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -1px; }
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-links a { font-size: 0.95rem; font-weight: 600; color: var(--muted); transition: color 0.3s; }
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000; font-weight: 700; padding: 10px 24px; border-radius: 100px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,255,0.3); }
+.nav-cta svg { width: 18px; height: 18px; }
+
+/* LAYOUT */
+section { padding: 120px 48px; max-width: 1200px; margin: 0 auto; position: relative; }
+.section-header { text-align: center; margin-bottom: 60px; }
+.section-tag { display: inline-block; color: var(--accent); font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+.section-header h2 { font-size: 3rem; }
+
+/* HERO */
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 160px; }
+.hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 20px; border-radius: 100px; font-size: 0.9rem; font-weight: 600;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease forwards; opacity: 0; transform: translateY(20px);
+}
+.hero-badge .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); } }
+.hero h1 { font-size: clamp(3rem, 7vw, 5.5rem); margin-bottom: 16px; animation: fadeUp 0.8s 0.1s ease forwards; opacity: 0; transform: translateY(20px); }
+.hero .subject { display: block; font-size: 0.5em; color: var(--gold); margin-top: 8px; }
+.hero p { font-size: 1.25rem; color: var(--muted); max-width: 600px; margin: 0 auto 40px; animation: fadeUp 0.8s 0.2s ease forwards; opacity: 0; transform: translateY(20px); }
+.hero-btns { display: flex; gap: 16px; justify-content: center; animation: fadeUp 0.8s 0.3s ease forwards; opacity: 0; transform: translateY(20px); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; padding: 16px 32px; border-radius: 100px; transition: all 0.3s ease; font-size: 1.1rem; cursor: pointer; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #000; box-shadow: 0 4px 20px rgba(0,212,255,0.2); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,255,0.4); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: var(--card); border-color: var(--accent); color: var(--accent); }
+.btn svg { width: 20px; height: 20px; }
+
+.hero-stats { display: flex; gap: 48px; margin-top: 80px; animation: fadeUp 0.8s 0.4s ease forwards; opacity: 0; transform: translateY(20px); }
+.stat-item { text-align: center; }
+.stat-num { font-size: 2.5rem; font-weight: 700; }
+.stat-label { color: var(--muted); font-size: 0.9rem; margin-top: 4px; font-weight: 600; }
+
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+/* ABOUT */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.about-img-wrapper { position: relative; border-radius: 32px; padding-bottom: 120%; background: linear-gradient(135deg, var(--card), rgba(0,0,0,0)); border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.about-initials { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 8rem; font-weight: 700; color: rgba(255,255,255,0.05); }
+.about-badge { position: absolute; bottom: 32px; right: -24px; background: var(--gold); color: #000; font-weight: 700; padding: 12px 24px; border-radius: 100px; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(255,209,102,0.3); }
+.about-text h2 { font-size: 3rem; margin-bottom: 24px; }
+.about-text p { color: var(--muted); font-size: 1.1rem; margin-bottom: 20px; }
+.skills { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.skill-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease; }
+.skill-chip svg { width: 16px; height: 16px; color: var(--accent); }
+.skill-chip:hover { background: rgba(0,212,255,0.1); border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+/* GLOW EFFECT ON CARDS */
+.glow-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    transition: transform 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+}
+.glow-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: 2;
+}
+.glow-card:hover::before { transform: scaleX(1); }
+.glow-card:hover { transform: translateY(-8px); border-color: rgba(0,212,255,0.4); background: rgba(255,255,255,0.06); }
+.glow-card::after {
+    content: "";
+    position: absolute;
+    top: var(--mouse-y, 0);
+    left: var(--mouse-x, 0);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle at center, rgba(0,212,255,0.08) 0%, transparent 50%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+.glow-card:hover::after {
+    opacity: 1;
+}
+
+/* COURSES */
+.courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+.course-card { padding: 40px 32px; display: flex; flex-direction: column; z-index: 2; }
+.course-card > * { position: relative; z-index: 2; } /* Keep text above glow */
+.course-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; background: rgba(0,212,255,0.1); color: var(--accent); }
+.course-card:nth-child(2) .course-icon { background: rgba(123,47,255,0.1); color: var(--accent2); }
+.course-card:nth-child(3) .course-icon { background: rgba(255,107,53,0.1); color: var(--accent3); }
+.course-card:nth-child(4) .course-icon { background: rgba(255,209,102,0.1); color: var(--gold); }
+.course-icon svg { width: 28px; height: 28px; }
+.course-card h3 { font-size: 1.5rem; margin-bottom: 12px; }
+.course-card p { color: var(--muted); margin-bottom: 32px; flex-grow: 1; }
+.course-level { display: inline-block; padding: 6px 16px; border-radius: 100px; font-size: 0.8rem; font-weight: 700; background: var(--card); border: 1px solid var(--border); align-self: flex-start; }
+
+/* CERTIFICATE */
+.cert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.cert-img-wrapper { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 32px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+.cert-img { width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px; }
+.cert-badges { display: flex; flex-direction: column; gap: 12px; }
+.cert-badge { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: rgba(0,0,0,0.3); border-radius: 12px; font-weight: 600; font-size: 0.95rem; }
+.cert-badge svg { color: var(--gold); width: 20px; height: 20px; }
+.cert-text h3 { font-size: 2.5rem; margin-bottom: 24px; }
+.cert-text p { color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
+.cert-stats { display: flex; gap: 40px; }
+.c-stat-num { font-size: 3rem; font-weight: 700; }
+.c-stat-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+
+/* CONTACT */
+.contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.contact-card { display: flex; align-items: center; justify-content: space-between; padding: 24px 32px; }
+.contact-card:hover { transform: translateY(-4px); }
+.contact-card > * { position: relative; z-index: 2; }
+.contact-info { display: flex; align-items: center; gap: 20px; }
+.contact-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); transition: all 0.3s ease; }
+.contact-card:hover .contact-icon { background: var(--accent); color: #000; transform: scale(1.1); }
+.contact-icon svg { width: 28px; height: 28px; }
+.c-label { font-size: 0.85rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+.c-val { font-size: 1.25rem; font-weight: 700; }
+.contact-arrow { color: var(--muted); transition: transform 0.3s ease; }
+.contact-card:hover .contact-arrow { transform: translateX(8px); color: var(--text); }
+
+/* LOCATION */
+.loc-wrapper { position: relative; border-radius: 32px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 21/9; }
+.loc-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+.loc-wrapper:hover .loc-img { transform: scale(1.05); }
+.loc-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(2,8,16,0.9) 0%, transparent 100%); display: flex; align-items: flex-end; padding: 40px; }
+.loc-text { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 700; }
+.loc-text svg { color: var(--accent3); width: 28px; height: 28px; }
+
+/* CTA BANNER */
+.cta-banner { margin: 60px 48px 120px; padding: 80px 48px; background: linear-gradient(135deg, var(--accent2), var(--accent)); border-radius: 40px; text-align: center; position: relative; overflow: hidden; }
+.cta-banner::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E"); opacity: 0.5; }
+.cta-banner h2 { font-size: 3.5rem; color: #fff; margin-bottom: 24px; position: relative; z-index: 2;}
+.cta-banner p { font-size: 1.25rem; color: rgba(255,255,255,0.9); margin-bottom: 40px; position: relative; max-width: 600px; margin-left: auto; margin-right: auto; z-index: 2;}
+.cta-banner .hero-btns { animation: none; opacity: 1; transform: none; position: relative; z-index: 2;}
+.cta-banner .btn-primary { background: #fff; color: var(--accent2); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+.cta-banner .btn-primary:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+.cta-banner .btn-outline { border-color: rgba(255,255,255,0.4); color: #fff; }
+.cta-banner .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #fff; color: #fff; }
+
+/* FOOTER */
+footer { padding: 40px 48px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 10;}
+.footer-logo { font-size: 1.2rem; font-weight: 700; }
+.copyright { color: var(--muted); font-size: 0.9rem; }
+.social-links { display: flex; gap: 24px; }
+.social-links a { color: var(--muted); transition: color 0.3s ease; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; }
+.social-links a:hover { color: var(--text); }
+.social-links svg { width: 20px; height: 20px; }
+
+/* ANIMATIONS */
+.fade-up { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    section { padding: 80px 24px; }
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding-top: 120px; }
+    .about-grid, .cert-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+    .about-badge { right: 24px; }
+    .loc-wrapper { aspect-ratio: 16/9; }
+    .cta-banner { margin: 40px 24px 80px; padding: 60px 24px; }
+    footer { flex-direction: column; gap: 24px; text-align: center; padding: 32px 24px; }
+}
+@media (max-width: 480px) {
+    .hero h1 { font-size: 3rem; }
+    .hero-btns { flex-direction: column; }
+    .btn { width: 100%; }
+    .hero-stats { flex-direction: column; gap: 32px; margin-top: 48px; }
+    .contact-card { flex-direction: column; align-items: flex-start; gap: 24px; }
+    .contact-arrow { align-self: flex-end; }
+    .cert-stats { flex-direction: column; gap: 24px; }
+    .loc-text { font-size: 1.2rem; }
+    .loc-overlay { padding: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+</div>
+<div class="grid-overlay"></div>
+<div class="math-symbols" id="math-symbols"></div>
+
+<nav id="navbar">
+    <div class="logo gradient-text">∑ Panji Soatov</div>
+    <div class="nav-links">
+        <a href="#about">Ustoz haqida</a>
+        <a href="#courses">Kurslar</a>
+        <a href="#sertifikat">Sertifikat</a>
+        <a href="#contact">Aloqa</a>
+    </div>
+    <a href="tel:+998970753003" class="nav-cta">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12.1 19.79 19.79 0 0 1 1.61 3.59 2 2 0 0 1 3.6 1.39h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.05a16 16 0 0 0 6.06 6.06l1.02-.95a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Bog'lanish
+    </a>
+</nav>
+
+<section class="hero">
+    <div class="hero-badge">
+        <div class="dot"></div>
+        Professional Matematika Ustozi
+    </div>
+    <h1>
+        <span class="gradient-text">Panji Soatov</span>
+        <span class="subject">Matematika Ustozi</span>
+    </h1>
+    <p>Matematikani chuqur va qiziqarli usulda o'rganing. Maktab dasturi, olimpiada va DTM tayyorgarligi — barchasi bir joyda, kafolatlangan natija bilan.</p>
+    <div class="hero-btns">
+        <a href="https://t.me/Matematika_PanjiSoatov" target="_blank" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            Telegram kanal
+        </a>
+        <a href="#courses" class="btn btn-outline">
+            Kurslarni ko'rish
+        </a>
+    </div>
+    <div class="hero-stats">
+        <div class="stat-item">
+            <div class="stat-num gradient-text">1000+</div>
+            <div class="stat-label">O'quvchilar</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num gradient-text">7+</div>
+            <div class="stat-label">Yillik tajriba</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num gradient-text">95%</div>
+            <div class="stat-label">DTM Muvaffaqiyat</div>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="fade-up">
+    <div class="about-grid">
+        <div class="about-img-wrapper">
+            <div class="about-initials">PS</div>
+            <div class="about-badge">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                Top Ustoz
+            </div>
+        </div>
+        <div class="about-text">
+            <span class="section-tag">— Ustoz haqida</span>
+            <h2>Men kimman?</h2>
+            <p>Men Panji Soatov — matematika fanini kuchli va zamonaviy usulda o'rgatuvchi mutaxassis ustozman. O'quvchilarimga mavzularni sodda, izchil va aniq natijaga yo'naltirilgan tarzda tushuntiraman.</p>
+            <p>Maktab dasturidan tortib, eng qiyin olimpiada masalalari va DTM imtihonlarigacha — har bir o'quvchining salohiyatiga mos individual yondashuv asosida ta'lim beraman.</p>
+            <div class="skills">
+                <div class="skill-chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg> Algebra</div>
+                <div class="skill-chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M12 3v18"></path><path d="M3 21l9-18 9 18"></path></svg> Geometriya</div>
+                <div class="skill-chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg> Analiz</div>
+                <div class="skill-chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg> DTM</div>
+                <div class="skill-chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Olimpiada</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="courses" class="fade-up">
+    <div class="section-header">
+        <span class="section-tag">— Yo'nalishlar</span>
+        <h2>O'quv Kurslari</h2>
+    </div>
+    <div class="courses-grid">
+        <div class="course-card glow-card">
+            <div class="course-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <h3>Maktab Dasturi</h3>
+            <p>5-11 sinf o'quvchilari uchun matematika darslari. Mavzularni noldan, poydevordan boshlab tushuntiramiz.</p>
+            <div class="course-level" style="color: var(--accent)">Boshlang'ich</div>
+        </div>
+        <div class="course-card glow-card">
+            <div class="course-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3>DTM Tayyorgarlik</h3>
+            <p>Oliy o'quv yurtlariga kirish imtihonlari uchun intensiv kurslar. Test ishlashning tezkor usullari va sirlari.</p>
+            <div class="course-level" style="color: var(--accent2)">Mukammal</div>
+        </div>
+        <div class="course-card glow-card">
+            <div class="course-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </div>
+            <h3>Olimpiada</h3>
+            <p>Mantiqiy va nostandart masalalar echish. Respublika va xalqaro olimpiadalar uchun maxsus tayyorgarlik.</p>
+            <div class="course-level" style="color: var(--accent3)">Yuqori</div>
+        </div>
+        <div class="course-card glow-card">
+            <div class="course-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <h3>Milliy Sertifikat</h3>
+            <p>O'zbekiston Milliy sertifikat imtihoniga yo'naltirilgan darslar. A+ darajaga chiqish uchun aniq reja.</p>
+            <div class="course-level" style="color: var(--gold)">Ekspert</div>
+        </div>
+    </div>
+</section>
+
+<section id="sertifikat" class="fade-up">
+    <div class="section-header">
+        <span class="section-tag">— Natijalar</span>
+        <h2>Kafolatlangan Bilim</h2>
+    </div>
+    <div class="cert-grid">
+        <div class="cert-img-wrapper">
+            <img src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' style='background:%230a192f;border-radius:12px'%3E%3Ctext x='50%25' y='50%25' fill='%23ffd166' font-size='24' font-family='sans-serif' font-weight='bold' text-anchor='middle' dominant-baseline='middle'%3EMILLIY SERTIFIKAT A+%3C/text%3E%3C/svg%3E" alt="Milliy Sertifikat" class="cert-img">
+            <div class="cert-badges">
+                <div class="cert-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                    Sertifikat darajasi: <span style="color:#fff; margin-left:auto;">A+</span>
+                </div>
+                <div class="cert-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                    Umumiy ball: <span style="color:#fff; margin-left:auto;">78.23 / 100%</span>
+                </div>
+                <div class="cert-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Fan: <span style="color:#fff; margin-left:auto;">Matematika</span>
+                </div>
+            </div>
+        </div>
+        <div class="cert-text">
+            <h3>O'zbekiston Respublikasi Milliy Sertifikati <span style="color: var(--gold)">A+</span></h3>
+            <p>Panji Soatov matematika fanidan O'zbekiston Respublikasi Oliy Ta'lim, Fan va Innovatsiyalar Vazirligi tomonidan o'tkazilgan Milliy sertifikat imtihonida eng yuqori <strong>A+</strong> darajasiga erishgan.</p>
+            <p>Ushbu sertifikat nafaqat ustozning o'z bilimini, balki o'quvchilarga eng murakkab mavzularni ham sifatli va tushunarli yetkaza olish qobiliyatini tasdiqlaydi.</p>
+            <div class="cert-stats">
+                <div>
+                    <div class="c-stat-num gradient-text">A+</div>
+                    <div class="c-stat-label">Daraja</div>
+                </div>
+                <div>
+                    <div class="c-stat-num gradient-text">100%</div>
+                    <div class="c-stat-label">Ko'rsatkich</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="fade-up">
+    <div class="section-header">
+        <span class="section-tag">— Aloqa</span>
+        <h2>Bog'lanish usullari</h2>
+    </div>
+    <div class="contact-grid">
+        <a href="tel:+998970753003" class="contact-card glow-card">
+            <div class="contact-info">
+                <div class="contact-icon" style="color: var(--accent)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12.1 19.79 19.79 0 0 1 1.61 3.59 2 2 0 0 1 3.6 1.39h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.05a16 16 0 0 0 6.06 6.06l1.02-.95a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </div>
+                <div>
+                    <div class="c-label">Telefon</div>
+                    <div class="c-val">+998 97 075 30 03</div>
+                </div>
+            </div>
+            <div class="contact-arrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </div>
+        </a>
+        
+        <a href="https://t.me/Matematika_PanjiSoatov" target="_blank" class="contact-card glow-card">
+            <div class="contact-info">
+                <div class="contact-icon" style="color: #0088cc">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </div>
+                <div>
+                    <div class="c-label">Telegram</div>
+                    <div class="c-val">@Matematika_PanjiSoatov</div>
+                </div>
+            </div>
+            <div class="contact-arrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </div>
+        </a>
+
+        <a href="https://youtube.com/@matematika_ustoz" target="_blank" class="contact-card glow-card">
+            <div class="contact-info">
+                <div class="contact-icon" style="color: #ff0000">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
+                </div>
+                <div>
+                    <div class="c-label">YouTube</div>
+                    <div class="c-val">@matematika_ustoz</div>
+                </div>
+            </div>
+            <div class="contact-arrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </div>
+        </a>
+
+        <a href="https://instagram.com/soatov_matematika" target="_blank" class="contact-card glow-card">
+            <div class="contact-info">
+                <div class="contact-icon" style="color: #e1306c">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                </div>
+                <div>
+                    <div class="c-label">Instagram</div>
+                    <div class="c-val">@soatov_matematika</div>
+                </div>
+            </div>
+            <div class="contact-arrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </div>
+        </a>
+    </div>
+</section>
+
+<section class="fade-up">
+    <div class="section-header">
+        <span class="section-tag">— Manzil</span>
+        <h2>O'quv Markaz</h2>
+    </div>
+    <div class="loc-wrapper">
+        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200&h=400" alt="Building" class="loc-img">
+        <div class="loc-overlay">
+            <a href="https://maps.google.com/?q=38.01423186575468,67.79109510885117" target="_blank" class="loc-text">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                Cambridge School — O'quv Markaz binosi
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="cta-banner fade-up">
+    <h2>Bugun boshlang! 🚀</h2>
+    <p>Dastlabki dars — bepul! Matematikani yangicha o'qitish uslubi orqali tez va oson o'rganing.</p>
+    <div class="hero-btns">
+        <a href="https://t.me/panji_soatov" target="_blank" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            Ustoz bilan bog'lanish
+        </a>
+        <a href="tel:+998970753003" class="btn btn-outline">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12.1 19.79 19.79 0 0 1 1.61 3.59 2 2 0 0 1 3.6 1.39h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.05a16 16 0 0 0 6.06 6.06l1.02-.95a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Qo'ng'iroq qilish
+        </a>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-logo gradient-text">∑ Panji Soatov</div>
+    <div class="copyright">&copy; 2026 Matematika Ustozi. Barcha huquqlar himoyalangan.</div>
+    <div class="social-links">
+        <a href="https://t.me/Matematika_PanjiSoatov" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg> Telegram
+        </a>
+        <a href="https://youtube.com/@matematika_ustoz" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg> YouTube
+        </a>
+    </div>
+</footer>
+
+<script>
+    // Floating Math Symbols
+    const symbols = ['∑','∫','π','√','∞','÷','×','±','Δ','θ','φ','α','β','γ','⊕','∇','≈','≠','≤','≥','f(x)','x²','sin','cos','log'];
+    const container = document.getElementById('math-symbols');
+    
+    for (let i = 0; i < 25; i++) {
+        const span = document.createElement('span');
+        span.className = 'math-sym';
+        span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        
+        const left = Math.random() * 100;
+        const size = Math.random() * 20 + 16;
+        const duration = Math.random() * 20 + 15;
+        const delay = Math.random() * 10;
+        
+        span.style.left = `${left}vw`;
+        span.style.fontSize = `${size}px`;
+        span.style.animationDuration = `${duration}s`;
+        span.style.animationDelay = `${delay}s`;
+        
+        container.appendChild(span);
+    }
+
+    // Glow Effect on Cards
+    document.querySelectorAll('.glow-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+    });
+
+    // Scroll Animation Observer
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: "0px 0px -50px 0px"
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.style.padding = '12px 48px';
+            navbar.style.background = 'rgba(2, 8, 16, 0.85)';
+        } else {
+            navbar.style.padding = '20px 48px';
+            navbar.style.background = 'rgba(2, 8, 16, 0.7)';
+        }
+    });
+</script>
+</body>
+</html>
